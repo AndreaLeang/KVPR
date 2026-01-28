@@ -113,21 +113,25 @@ def init_weight_list(weight_specs, policy, env):
 
         if not compress:
             weight = home.allocate(shape, dtype, pin_memory=pin_memory)
+            weight.load_from_np(np.ones(shape, dtype))
 
-            if DUMMY_WEIGHT not in filename:
-                weight.load_from_np_file(weight_specs[i][2])
-            else:
-                weight.load_from_np(np.ones(shape, dtype))
+            # if DUMMY_WEIGHT not in filename:
+            #     weight.load_from_np_file(weight_specs[i][2])
+            # else:
+            #     weight.load_from_np(np.ones(shape, dtype))
         else:
             weight = home.compressed_device.allocate(
                 shape, dtype, policy.comp_weight_config, pin_memory=pin_memory)
+            for i in range(2):
+                x = weight.data[i]
+                x.load_from_np(np.ones(x.shape, torch_dtype_to_np_dtype[x.dtype]))
 
-            if DUMMY_WEIGHT not in filename:
-                weight.load_from_np_file(weight_specs[i][2])
-            else:
-                for i in range(2):
-                    x = weight.data[i]
-                    x.load_from_np(np.ones(x.shape, torch_dtype_to_np_dtype[x.dtype]))
+            # if DUMMY_WEIGHT not in filename:
+            #     weight.load_from_np_file(weight_specs[i][2])
+            # else:
+            #     for i in range(2):
+            #         x = weight.data[i]
+            #         x.load_from_np(np.ones(x.shape, torch_dtype_to_np_dtype[x.dtype]))
 
         ret.append(weight)
     return ret
@@ -939,9 +943,9 @@ class OptLM:
     def init_weight(self, j):
         expanded_path = os.path.abspath(os.path.expanduser(
             os.path.join(self.path, f"{self.config.name}-np")))
-        check_path = os.path.join(expanded_path, "decoder.embed_positions.weight")
-        if not os.path.exists(check_path) and DUMMY_WEIGHT not in check_path:
-            download_opt_weights(self.config.name, self.path)
+        # check_path = os.path.join(expanded_path, "decoder.embed_positions.weight")
+        # if not os.path.exists(check_path) and DUMMY_WEIGHT not in check_path:
+        #     download_opt_weights(self.config.name, self.path)
 
         self.layers[j].init_weight(self.weight_home[j], expanded_path)
 
