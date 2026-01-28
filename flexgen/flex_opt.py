@@ -26,7 +26,7 @@ from flexgen.timer import timers
 from flexgen.utils import (Task, ExecutionEnv, GB, T, ValueHolder,
     array_1d, array_2d, array_3d, str2bool, project_decode_latency,
     torch_mem_stats, torch_dtype_to_np_dtype, write_benchmark_log,
-    read_benchmark_log, write_csv_log, get_optimal_split_point)
+    read_benchmark_log, get_optimal_split_point)
 
 fix_recursive_import()
 
@@ -1548,12 +1548,6 @@ def get_test_inputs(prompt_len, num_prompts, tokenizer):
     return (input_ids[0],) * num_prompts
 
 
-def test_write_csv_log(args):
-    filename = "./output.csv"
-    print(f"filename: {filename}")
-    write_csv_log(filename, args, 1024*1024, 1024, 1024, 1024, True, 123, 12.3, 345, 34.5, 456, 45.6, 512)
-
-
 def run_flexgen(args):
     print(f"<run_flexgen>: args.model: {args.model}")
     
@@ -1629,10 +1623,11 @@ def run_flexgen(args):
                     inputs, max_new_tokens=args.gen_len,
                     debug_mode=args.debug_mode, cut_gen_len=cut_gen_len, verbose=args.verbose)
 
+            costs = timers("generate").costs
             filename = "KVPR_" + get_filename(args) + ".json"
             prof.export_chrome_trace(filename)
 
-            costs = timers("generate").costs
+            
         finally:
             env.close_copy_threads()
 
@@ -1650,14 +1645,14 @@ def run_flexgen(args):
         _, gpu_peak_mem = gpu.mem_stats()
         _, cpu_peak_mem = cpu.mem_stats()
 
-        if DUMMY_WEIGHT not in args.path:
-            outputs = tokenizer.batch_decode(output_ids, skip_special_tokens=True)
-            show_str = "Outputs:\n" + 70 * '-' + "\n"
-            for i in [0, len(outputs)-1]:
-                show_str += f"{i}: {outputs[i]}\n"
-                show_str += "-" * 70 + "\n"
-            if args.verbose >= 2:
-                print(show_str)
+        # if DUMMY_WEIGHT not in args.path:
+        #     outputs = tokenizer.batch_decode(output_ids, skip_special_tokens=True)
+        #     show_str = "Outputs:\n" + 70 * '-' + "\n"
+        #     for i in [0, len(outputs)-1]:
+        #         show_str += f"{i}: {outputs[i]}\n"
+        #         show_str += "-" * 70 + "\n"
+        #     if args.verbose >= 2:
+        #         print(show_str)
 
         gpu.print_stats()
         cpu.print_stats()
@@ -1675,10 +1670,6 @@ def run_flexgen(args):
         if args.verbose >= 1:
             print(log_str)
 
-        csv_filename = get_filename(args) + ".csv"
-        write_csv_log(csv_filename, args, opt_config.model_bytes(), cache_size,
-            hidden_size, gpu_peak_mem, projected, prefill_latency, prefill_throughput,
-            decode_latency, decode_throughput, total_latency, total_throughput, recompute_len)
 
 
 def add_parser_arguments(parser):

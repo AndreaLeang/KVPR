@@ -283,29 +283,6 @@ def write_benchmark_log(filename, model_size, cache_size, hidden_size,
     return log_str
 
 
-def write_csv_log(filename, args, model_size, cache_size, hidden_size,
-        gpu_peak_mem, projected, prefill_latency, prefill_throughput,
-        decode_latency, decode_throughput, total_latency, total_throughput, recompute_len):
-
-    column_names = ["model size", "gpu_batch_size", "num_gpu_batches", "prompt_len",
-    "gen_len", "recompute_len", "compress_weight", "load_partial_weight", "cache_size",
-    "hidden_size", "gpu_peak_mem", "prefill_latency", "prefill_throughput",
-    "decode_latency", "decode_throughput", "total_latency", "total_throughput"]
-
-    CUR_DIR = Path(__file__).parent.parent.parent.absolute() / "final_proj"
-    filename = os.path.join(CUR_DIR, filename)
-    with open(filename, mode="a", newline="\n") as file:
-        writer = csv.writer(file, delimiter=',')
-        if os.stat(filename).st_size == 0:
-            writer.writerow(column_names)
-        data = [f"{model_size/GB:.3f}", args.gpu_batch_size, args.num_gpu_batches, args.prompt_len,
-            args.gen_len, recompute_len, args.compress_weight, args.load_partial_weight, f"{cache_size/GB:.3f}",
-            f"{hidden_size/GB:.3f}", f"{gpu_peak_mem/GB:.3f}", f"{prefill_latency:.3f}",
-            f"{prefill_throughput:.3f}", f"{decode_latency:.3f}", f"{decode_throughput:.3f}",
-            f"{total_latency:.3f}", f"{total_throughput:.3f}"]
-
-        writer.writerow(data)
-
 def read_benchmark_log(filename):
     with open(filename) as fin:
         lines = fin.readlines()
