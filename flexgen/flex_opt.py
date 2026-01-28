@@ -1735,27 +1735,27 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     # for testing purposes
-    args.model = "facebook/opt-6.7b"
-    args.batch_size = 32
-    args.zig_zag_size = 2
+    # args.model = "facebook/opt-6.7b"
+    # args.batch_size = 32
+    # args.zig_zag_size = 2
     
-    args.prompt_len = 256
-    args.gen_len = 32
+    # args.prompt_len = 256
+    # args.gen_len = 32
     
-    const_total_prompts = 64
+    # const_total_prompts = 64
 
-    # Total number of prompts = num_gpu_batches *gpu_batch_size 
-    args.gpu_batch_size = 8
+    # # Total number of prompts = num_gpu_batches *gpu_batch_size 
+    # args.gpu_batch_size = 8
 
-    # zig-zag number  vraiable
-    args.num_gpu_batches = 8
+    # # zig-zag number  vraiable
+    # args.num_gpu_batches = 8
 
-    args.percent = [0, 100, 0, 100, 0, 100]
+    # args.percent = [0, 100, 0, 100, 0, 100]
     # args.percent = [0, 100, 55, 45, 0, 100]
     # testing 
-    args.kv_partial = True
-    args.csv_file = "optimal_latency_benchmark_L40s_tot_64_all_cpu.csv"
-    args.overlap = True
+    # args.kv_partial = True
+    # args.csv_file = "optimal_latency_benchmark_L40s_tot_64_all_cpu.csv"
+    # args.overlap = True
 
     assert len(args.percent) == 6
 
