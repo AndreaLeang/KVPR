@@ -1570,13 +1570,6 @@ def run_flexgen(args):
         warmup_inputs = get_test_inputs(256, num_prompts, tokenizer)
         inputs = get_test_inputs(prompt_len, num_prompts, tokenizer)
 
-        device_info = {
-            'cpu': True,
-            'cuda': torch.cuda.is_available(),
-        } 
-        activities = [ProfilerActivity.CPU]
-        if device_info['cuda']:
-            activities.append(ProfilerActivity.CUDA)
 
         gpu = TorchDevice("cuda:0")
         cpu = TorchDevice("cpu")
@@ -1622,7 +1615,7 @@ def run_flexgen(args):
             timers("generate").reset()
 
             with profile(
-                activities=activities,
+                activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA],
                 record_shapes=True,
                 profile_memory=True,
                 with_stack=True,
@@ -1632,10 +1625,8 @@ def run_flexgen(args):
                     inputs, max_new_tokens=args.gen_len,
                     debug_mode=args.debug_mode, cut_gen_len=cut_gen_len, verbose=args.verbose)
 
-            trace_filename = f"L40s_facebook_m_zigzagnum_{args.num_gpu_batches}_batchSize_{args.gpu_batch_size}_trace.json"
-            CUR_DIR = Path(__file__).parent.parent.parent.absolute() / "final_proj"
-            full_path_trace = os.path.join(CUR_DIR, trace_filename)
-            prof.export_chrome_trace(full_path_trace)
+            filename = "KVPR_" + get_filename(args) + ".json"
+            prof.export_chrome_trace(filename)
 
             costs = timers("generate").costs
         finally:
@@ -1761,7 +1752,6 @@ if __name__ == "__main__":
     args.kv_partial = True
     args.csv_file = "optimal_latency_benchmark_L40s_tot_64_all_cpu.csv"
     args.overlap = True
-    args.pin_weight = True
 
     assert len(args.percent) == 6
 
