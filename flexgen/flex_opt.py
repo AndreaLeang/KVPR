@@ -1675,7 +1675,7 @@ def run_flexgen(args):
         if args.verbose >= 1:
             print(log_str)
 
-        csv_filename = args.csv_file
+        csv_filename = get_filename(args) + ".csv"
         write_csv_log(csv_filename, args, opt_config.model_bytes(), cache_size,
             hidden_size, gpu_peak_mem, projected, prefill_latency, prefill_throughput,
             decode_latency, decode_throughput, total_latency, total_throughput, recompute_len)
