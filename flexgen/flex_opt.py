@@ -1712,7 +1712,8 @@ def add_parser_arguments(parser):
     parser.add_argument("--csv-file", type=str, default="test.csv")
     parser.add_argument("--no-log", action="store_true")
     parser.add_argument("--verbose", type=int, default=2)
-    parser.add_argument("--overlap", action="store_true")
+    parser.add_argument("--overlap", type=str2bool, nargs='?',
+        const=True, default=True)
     parser.add_argument("--load-partial-weight", action="store_true")
     parser.add_argument("--cpu-gpu-compute", action="store_true")
     parser.add_argument("--kv-partial", action="store_true")
